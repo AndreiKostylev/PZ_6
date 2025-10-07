@@ -40,6 +40,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnClear).setOnClickListener(v -> clearInput());
         findViewById(R.id.btnBackspace).setOnClickListener(v -> backspace());
         findViewById(R.id.btnEquals).setOnClickListener(v -> calculateResult());
+
+        // Новые кнопки
+        findViewById(R.id.btnPower).setOnClickListener(v -> calculatePower());
+        findViewById(R.id.btnSqrt).setOnClickListener(v -> calculateSquareRoot());
     }
 
     private void appendNumber(String number) {
@@ -70,7 +74,7 @@ public class MainActivity extends AppCompatActivity {
         }
         if (currentInput.isEmpty() || isOperator(currentInput.charAt(currentInput.length() - 1))) {
             currentInput += "0.";
-        } else if (!currentInput.contains(".")) {
+        } else if (!hasDecimalPoint(currentInput)) {
             currentInput += ".";
         }
         updateDisplay();
@@ -80,9 +84,7 @@ public class MainActivity extends AppCompatActivity {
         if (currentInput.isEmpty()) return;
 
         try {
-
             String expression = currentInput.replace("×", "*").replace("÷", "/");
-
 
             if (expression.contains("/0")) {
                 inputField.setText("Ошибка: деление на ноль");
@@ -95,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
                 inputField.setText("Ошибка вычисления");
                 currentInput = "";
             } else {
-                currentInput = String.valueOf(result);
+                currentInput = formatResult(result);
                 updateDisplay();
                 hasResult = true;
             }
@@ -103,6 +105,63 @@ public class MainActivity extends AppCompatActivity {
             inputField.setText("Ошибка в выражении");
             currentInput = "";
         }
+    }
+
+
+    private void calculatePower() {
+        if (currentInput.isEmpty()) return;
+
+        try {
+            double number = Double.parseDouble(currentInput);
+            double result = number * number; // x²
+            currentInput = formatResult(result);
+            updateDisplay();
+            hasResult = true;
+        } catch (NumberFormatException e) {
+            inputField.setText("Ошибка: не число");
+            currentInput = "";
+        }
+    }
+
+    private void calculateSquareRoot() {
+        if (currentInput.isEmpty()) return;
+
+        try {
+            double number = Double.parseDouble(currentInput);
+            if (number < 0) {
+                inputField.setText("Ошибка: корень из отриц.");
+                currentInput = "";
+                return;
+            }
+            double result = Math.sqrt(number);
+            currentInput = formatResult(result);
+            updateDisplay();
+            hasResult = true;
+        } catch (NumberFormatException e) {
+            inputField.setText("Ошибка: не число");
+            currentInput = "";
+        }
+    }
+
+
+    private String formatResult(double result) {
+        if (result == (long) result) {
+            return String.valueOf((long) result);
+        } else {
+
+            return String.format("%.10f", result).replaceAll("0*$", "").replaceAll("\\.$", "");
+        }
+    }
+
+
+    private boolean hasDecimalPoint(String str) {
+
+        for (int i = str.length() - 1; i >= 0; i--) {
+            char c = str.charAt(i);
+            if (c == '.') return true;
+            if (isOperator(c)) break;
+        }
+        return false;
     }
 
     private double eval(String expression) {
